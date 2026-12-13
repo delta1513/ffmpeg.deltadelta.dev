@@ -49,7 +49,7 @@ export function QualityControl({ settings, update, format, availability }: Contr
         max={100}
         value={q}
         onChange={(v) => update({ quality: v })}
-        valueText={tech ? `${q} (${tech})` : String(q)}
+        valueText={tech ? `${q} · ${tech}` : String(q)}
         startLabel="Smaller file"
         endLabel="Best quality"
         disabled={!availability.quality.enabled}

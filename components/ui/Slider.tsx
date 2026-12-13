@@ -39,6 +39,11 @@ export function Slider({
   const style = { "--p": ratio(value, min, max) } as CSSProperties;
   return (
     <div className={styles.slider} data-disabled={disabled || undefined}>
+      {valueText && (
+        <output className={`${styles.readout} tabular`} htmlFor={id} aria-hidden="true">
+          {valueText}
+        </output>
+      )}
       <input
         id={id}
         type="range"

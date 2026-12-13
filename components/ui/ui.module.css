@@ -519,3 +519,16 @@
 .fieldBox:has(.fieldSuffix) input {
   padding-right: 34px;
 }
+
+.readout {
+  display: block;
+  margin-bottom: 8px;
+  text-align: right;
+  font-family: var(--font-mono-stack);
+  font-size: 0.85rem;
+  color: var(--gold);
+}
+
+.slider[data-disabled] .readout {
+  color: var(--subtle);
+}
