@@ -7,7 +7,7 @@ import { usePersistentState } from "@/hooks/usePersistentState";
 import { useSourceFile } from "@/hooks/useSourceFile";
 import { CancelledError, ConversionError, multiThreadSupported } from "@/lib/engine";
 import { buildArgs, expectedDuration, type ConvertOptions } from "@/lib/ffmpeg-args";
-import { outputFileName } from "@/lib/formats";
+import { DEFAULT_FORMAT, outputFileName } from "@/lib/formats";
 import { countChanged, DEFAULT_SETTINGS, getAvailability, type Settings, type SourceMeta, type Trim } from "@/lib/settings";
 import { drawerOpenStore, formatStore, settingsStore } from "@/lib/stores";
 import { AdvancedDrawer } from "./advanced/AdvancedDrawer";
@@ -198,11 +198,15 @@ export function Converter() {
         {job.status === "done" ? (
           <Result
             result={job.result}
-            onConvertAnother={() => {
+            onRestart={() => {
+              // Back to how the page looks on first visit: no file, default format and settings.
               setJob({ status: "idle" });
               clear();
+              resetSettings();
+              setFormatId(DEFAULT_FORMAT);
+              setDrawerOpen(false);
+              window.scrollTo({ top: 0, behavior: "smooth" });
             }}
-            onAdjust={() => setJob({ status: "idle" })}
           />
         ) : (
           <>
