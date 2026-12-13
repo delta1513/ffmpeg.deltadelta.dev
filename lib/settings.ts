@@ -37,6 +37,8 @@ export interface Settings {
   rotate: Rotation;
   /** Use the experimental multi-thread FFmpeg core (needs a cross-origin-isolated page). */
   multiThread: boolean;
+  /** Target output size in MB (bitrate mode); null means quality mode. */
+  targetSizeMB: number | null;
 }
 
 /** Trim range in seconds. Not persisted: it belongs to one file. */
@@ -85,6 +87,7 @@ export const DEFAULT_SETTINGS: Settings = {
   speed: "fast",
   rotate: 0,
   multiThread: false,
+  targetSizeMB: null,
 };
 
 // ---------------------------------------------------------------------------
@@ -128,6 +131,7 @@ export function sanitizeSettings(raw: unknown): Settings {
     speed: pick(o.speed, ["fastest", "fast", "balanced", "smallest"] as const, d.speed),
     rotate: pick(o.rotate, [0, 90, 180, 270] as const, d.rotate),
     multiThread: typeof o.multiThread === "boolean" ? o.multiThread : d.multiThread,
+    targetSizeMB: isNum(o.targetSizeMB) ? clamp(o.targetSizeMB, 1, 4096) : null,
   };
 }
 
@@ -150,6 +154,7 @@ export function countChanged(s: Settings): number {
     s.speed !== d.speed,
     s.rotate !== d.rotate,
     s.multiThread !== d.multiThread,
+    s.targetSizeMB !== d.targetSizeMB,
   ].filter(Boolean).length;
 }
 
@@ -199,7 +204,11 @@ export function getAvailability(
       : on;
 
   return {
-    quality: audioOnly ? off("Use Audio bitrate below") : on,
+    quality: audioOnly
+      ? off("Use Audio bitrate below")
+      : settings.targetSizeMB && !isGif
+        ? off(`Set by the ${settings.targetSizeMB} MB size target`)
+        : on,
     frameRate: audioOnly ? off("Audio only — there are no frames") : on,
     trim: !hasFile
       ? off("Choose a file first")

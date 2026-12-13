@@ -14,6 +14,7 @@ import { AdvancedDrawer } from "./advanced/AdvancedDrawer";
 import { DropZone } from "./DropZone";
 import { ErrorNotice } from "./ErrorNotice";
 import { FormatPicker, resolveFormat } from "./FormatPicker";
+import { Presets } from "./Presets";
 import { Progress, type RunningJob } from "./Progress";
 import { Result, type ConversionResult } from "./Result";
 import styles from "./Converter.module.css";
@@ -228,6 +229,18 @@ export function Converter() {
           </>
         )}
       </div>
+
+      <Presets
+        settings={settings}
+        formatId={format.id}
+        hasDuration={Boolean(meta.duration) || !source}
+        locked={running}
+        onApply={(p) => {
+          update(p.patch);
+          setFormatId(p.format);
+        }}
+        onClear={() => update({ targetSizeMB: null })}
+      />
 
       <AdvancedDrawer
         open={drawerOpen}

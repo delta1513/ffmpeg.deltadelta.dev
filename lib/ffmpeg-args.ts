@@ -80,6 +80,21 @@ export function expectedDuration(options: ConvertOptions, meta: SourceMeta): num
   return tr.t ?? meta.duration - start;
 }
 
+/**
+ * Video bitrate (kbps) that keeps the file under the size target, or null
+ * when no target is set or the clip length is unknown. Single pass, so aim
+ * a little low to leave room for bitrate overshoot and container overhead.
+ */
+export function targetVideoKbps(options: ConvertOptions, format: FormatDef, meta: SourceMeta): number | null {
+  if (!options.targetSizeMB || format.video === null || format.video === "gif") return null;
+  const seconds = expectedDuration(options, meta);
+  if (!seconds || seconds <= 0) return null;
+  const totalKbps = (options.targetSizeMB * 8 * 1024 * 1024 * 0.9) / 1000 / seconds;
+  const hasAudio = meta.hasAudio !== false && effectiveAudioMode(options.audio, format) !== "none";
+  const audioKbps = hasAudio ? bitrateFor(options, format) : 0;
+  return Math.max(50, Math.floor(totalKbps - audioKbps));
+}
+
 /** Output picture size, when it can be predicted (used for the VP8 bitrate cap). */
 function predictedSize(options: ConvertOptions, format: FormatDef, meta: SourceMeta) {
   const src = orientedSourceSize(meta, options.rotate);
@@ -164,7 +179,27 @@ export function buildArgs(
       if (filters.length) args.push("-vf", filters.join(","));
       if (fps) args.push("-r", String(fps));
 
-      if (format.video === "libx264") {
+      const kbps = targetVideoKbps(options, format, meta);
+      if (kbps && format.video === "libx264") {
+        args.push(
+          "-c:v", "libx264",
+          "-preset", X264_PRESET[options.speed],
+          "-b:v", `${kbps}k`,
+          "-maxrate", `${kbps}k`,
+          "-bufsize", `${kbps * 2}k`,
+          "-pix_fmt", effectivePixFmt(options.pixFmt, format),
+        );
+      } else if (kbps) {
+        const speed = VP8_SPEED[options.speed];
+        args.push(
+          "-c:v", "libvpx",
+          "-deadline", speed.deadline,
+          "-cpu-used", String(speed.cpuUsed),
+          "-b:v", `${kbps}k`,
+          "-maxrate", `${kbps}k`,
+          "-bufsize", `${kbps * 2}k`,
+        );
+      } else if (format.video === "libx264") {
         args.push(
           "-c:v", "libx264",
           "-preset", X264_PRESET[options.speed],
