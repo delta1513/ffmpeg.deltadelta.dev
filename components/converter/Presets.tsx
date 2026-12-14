@@ -9,7 +9,7 @@ interface Preset {
   label: string;
   hint: string;
   format: FormatId;
-  patch: Partial<Settings> & { targetSizeMB: number };
+  patch: Partial<Settings> & { targetSizeMB: number | null };
 }
 
 const sized = (preset: Settings["size"]["preset"]): Settings["size"] => ({
@@ -41,7 +41,22 @@ export const PRESETS: readonly Preset[] = [
     format: "mp4",
     patch: { targetSizeMB: 50, size: sized("1080"), fps: null, audio: "stereo", audioBitrate: 128, speed: "balanced" },
   },
+  {
+    id: "plane",
+    label: "Movies for the plane",
+    hint: "WebM · 720p · 24 fps · near-original quality",
+    format: "webm",
+    patch: { targetSizeMB: null, quality: 75, size: sized("720"), fps: 24, audio: "stereo", audioBitrate: 128, speed: "balanced" },
+  },
 ];
+
+/** A preset is active when the format and every setting it changes still match. */
+function matches(p: Preset, settings: Settings, formatId: FormatId): boolean {
+  if (p.format !== formatId) return false;
+  return Object.entries(p.patch).every(
+    ([k, v]) => JSON.stringify(settings[k as keyof Settings]) === JSON.stringify(v),
+  );
+}
 
 interface PresetsProps {
   settings: Settings;
@@ -53,7 +68,7 @@ interface PresetsProps {
 }
 
 export function Presets({ settings, formatId, hasDuration, locked, onApply, onClear }: PresetsProps) {
-  const active = PRESETS.find((p) => p.patch.targetSizeMB === settings.targetSizeMB && p.format === formatId);
+  const active = PRESETS.find((p) => matches(p, settings, formatId));
   return (
     <section className={styles.card} aria-labelledby="presets-title" inert={locked}>
       <div className={styles.head}>
