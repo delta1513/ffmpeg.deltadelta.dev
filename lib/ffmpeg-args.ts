@@ -7,7 +7,6 @@ import type { FormatDef } from "./formats";
 import {
   bitrateFor,
   effectiveAudioMode,
-  effectivePixFmt,
   fpsFor,
   orientedSourceSize,
   resolveCustomSize,
@@ -187,7 +186,8 @@ export function buildArgs(
           "-b:v", `${kbps}k`,
           "-maxrate", `${kbps}k`,
           "-bufsize", `${kbps * 2}k`,
-          "-pix_fmt", effectivePixFmt(options.pixFmt, format),
+          // 4:2:0 always: other chroma layouts fail to play in browsers and Discord.
+          "-pix_fmt", "yuv420p",
         );
       } else if (kbps) {
         const speed = VP8_SPEED[options.speed];
@@ -204,7 +204,8 @@ export function buildArgs(
           "-c:v", "libx264",
           "-preset", X264_PRESET[options.speed],
           "-crf", String(x264Crf(options.quality)),
-          "-pix_fmt", effectivePixFmt(options.pixFmt, format),
+          // 4:2:0 always: other chroma layouts fail to play in browsers and Discord.
+          "-pix_fmt", "yuv420p",
         );
       } else {
         const speed = VP8_SPEED[options.speed];

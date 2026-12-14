@@ -25,21 +25,21 @@ export const PRESETS: readonly Preset[] = [
     label: "Discord",
     hint: "Under 10 MB · free upload limit",
     format: "mp4",
-    patch: { targetSizeMB: 10, size: sized("720"), fps: 30, audio: "stereo", audioBitrate: 96, speed: "balanced", pixFmt: "yuv420p" },
+    patch: { targetSizeMB: 10, size: sized("720"), fps: 30, audio: "stereo", audioBitrate: 96, speed: "balanced" },
   },
   {
     id: "email",
     label: "Email",
     hint: "Under 25 MB · Gmail attachment limit",
     format: "mp4",
-    patch: { targetSizeMB: 25, size: sized("1080"), fps: 30, audio: "stereo", audioBitrate: 128, speed: "balanced", pixFmt: "yuv420p" },
+    patch: { targetSizeMB: 25, size: sized("1080"), fps: 30, audio: "stereo", audioBitrate: 128, speed: "balanced" },
   },
   {
     id: "discord-nitro",
     label: "Discord Nitro Basic",
     hint: "Under 50 MB",
     format: "mp4",
-    patch: { targetSizeMB: 50, size: sized("1080"), fps: null, audio: "stereo", audioBitrate: 128, speed: "balanced", pixFmt: "yuv420p" },
+    patch: { targetSizeMB: 50, size: sized("1080"), fps: null, audio: "stereo", audioBitrate: 128, speed: "balanced" },
   },
 ];
 

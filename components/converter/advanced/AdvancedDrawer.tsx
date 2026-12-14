@@ -7,7 +7,6 @@ import { CommandBlock } from "./CommandBlock";
 import {
   AudioControl,
   FrameRateControl,
-  PixelFormatControl,
   QualityControl,
   RotateControl,
   SpeedControl,
@@ -84,7 +83,6 @@ export function AdvancedDrawer(props: AdvancedDrawerProps) {
                 availability={props.availability.trim}
               />
               <DimensionsControl {...control} />
-              <PixelFormatControl {...control} />
               <AudioControl {...control} />
               <SpeedControl {...control} />
               <RotateControl {...control} />
