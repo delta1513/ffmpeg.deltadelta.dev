@@ -23,9 +23,9 @@ export const PRESETS: readonly Preset[] = [
   {
     id: "discord",
     label: "Discord",
-    hint: "Under 10 MB · free upload limit",
+    hint: "Under 8 MB · safe for free uploads",
     format: "mp4",
-    patch: { targetSizeMB: 10, size: sized("720"), fps: 30, audio: "stereo", audioBitrate: 96, speed: "balanced" },
+    patch: { targetSizeMB: 8, size: sized("720"), fps: 30, audio: "stereo", audioBitrate: 96, speed: "balanced" },
   },
   {
     id: "email",
