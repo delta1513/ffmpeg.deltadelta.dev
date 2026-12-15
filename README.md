@@ -10,7 +10,8 @@ Live site: https://ffmpeg.deltadelta.dev
 - Shows a poster frame, size, length and resolution of the chosen file.
 - Shows progress, elapsed time and time left, with a Cancel button.
 - Previews the result and compares its size with the original.
-- **Advanced settings** (saved in the browser): quality, frame rate, trim, dimensions, colour model, audio channels and bitrate, encoding speed, rotation, and an experimental **multi-threaded engine** toggle (off by default).
+- **Advanced settings** (saved in the browser): quality, frame rate, trim, dimensions, audio channels and bitrate, encoding speed, rotation, and an experimental **multi-threaded engine** toggle (off by default).
+- **Presets**: one-click settings for common jobs, such as **Discord** (targets an 8 MB file) and **Movies for the plane** (WebM, 720p, 24 fps, quality 75).
 - **Run this yourself**: the exact `ffmpeg` command for the current settings, ready to copy and run with FFmpeg on your computer.
 
 ## How it works
