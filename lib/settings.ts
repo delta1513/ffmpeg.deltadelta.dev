@@ -5,7 +5,6 @@
 import type { FormatDef } from "./formats";
 
 export type SizePreset = "original" | "2160" | "1440" | "1080" | "720" | "480" | "360" | "custom";
-export type PixelFormat = "yuv420p" | "yuv422p" | "yuv444p";
 export type AudioMode = "stereo" | "mono" | "none";
 export type EncodingSpeed = "fastest" | "fast" | "balanced" | "smallest";
 export type Rotation = 0 | 90 | 180 | 270;
@@ -27,7 +26,6 @@ export interface Settings {
   gifFps: number | null;
   size: SizeSetting;
   gifSize: SizeSetting;
-  pixFmt: PixelFormat;
   audio: AudioMode;
   /** kbps, used by video formats. */
   audioBitrate: number;
@@ -37,6 +35,8 @@ export interface Settings {
   rotate: Rotation;
   /** Use the experimental multi-thread FFmpeg core (needs a cross-origin-isolated page). */
   multiThread: boolean;
+  /** Target output size in MB (bitrate mode); null means quality mode. */
+  targetSizeMB: number | null;
 }
 
 /** Trim range in seconds. Not persisted: it belongs to one file. */
@@ -78,13 +78,13 @@ export const DEFAULT_SETTINGS: Settings = {
   gifFps: 12,
   size: { preset: "original", width: 1280, height: 720, lockAspect: true },
   gifSize: { preset: "custom", width: 480, height: 270, lockAspect: true },
-  pixFmt: "yuv420p",
   audio: "stereo",
   audioBitrate: 128,
   audioOnlyBitrate: 192,
   speed: "fast",
   rotate: 0,
   multiThread: false,
+  targetSizeMB: null,
 };
 
 // ---------------------------------------------------------------------------
@@ -121,13 +121,13 @@ export function sanitizeSettings(raw: unknown): Settings {
     gifFps: sanitizeFps(o.gifFps, GIF_FPS_MAX, d.gifFps),
     size: sanitizeSize(o.size, d.size),
     gifSize: sanitizeSize(o.gifSize, d.gifSize),
-    pixFmt: pick(o.pixFmt, ["yuv420p", "yuv422p", "yuv444p"] as const, d.pixFmt),
     audio: pick(o.audio, ["stereo", "mono", "none"] as const, d.audio),
     audioBitrate: pick(o.audioBitrate, AUDIO_BITRATES, d.audioBitrate),
     audioOnlyBitrate: pick(o.audioOnlyBitrate, AUDIO_BITRATES, d.audioOnlyBitrate),
     speed: pick(o.speed, ["fastest", "fast", "balanced", "smallest"] as const, d.speed),
     rotate: pick(o.rotate, [0, 90, 180, 270] as const, d.rotate),
     multiThread: typeof o.multiThread === "boolean" ? o.multiThread : d.multiThread,
+    targetSizeMB: isNum(o.targetSizeMB) ? clamp(o.targetSizeMB, 1, 4096) : null,
   };
 }
 
@@ -143,13 +143,13 @@ export function countChanged(s: Settings): number {
     s.gifFps !== d.gifFps,
     !sizeEq(s.size, d.size),
     !sizeEq(s.gifSize, d.gifSize),
-    s.pixFmt !== d.pixFmt,
     s.audio !== d.audio,
     s.audioBitrate !== d.audioBitrate,
     s.audioOnlyBitrate !== d.audioOnlyBitrate,
     s.speed !== d.speed,
     s.rotate !== d.rotate,
     s.multiThread !== d.multiThread,
+    s.targetSizeMB !== d.targetSizeMB,
   ].filter(Boolean).length;
 }
 
@@ -167,9 +167,6 @@ export interface ControlAvailability {
   frameRate: Availability;
   trim: Availability;
   dimensions: Availability;
-  pixFmt: Availability;
-  /** Pixel formats beyond 4:2:0 (x264 only). */
-  pixFmtHigh: Availability;
   audio: Availability;
   /** "No audio" option (not for audio-only formats). */
   audioNone: Availability;
@@ -199,7 +196,11 @@ export function getAvailability(
       : on;
 
   return {
-    quality: audioOnly ? off("Use Audio bitrate below") : on,
+    quality: audioOnly
+      ? off("Use Audio bitrate below")
+      : settings.targetSizeMB && !isGif
+        ? off(`Set by the ${settings.targetSizeMB} MB size target`)
+        : on,
     frameRate: audioOnly ? off("Audio only — there are no frames") : on,
     trim: !hasFile
       ? off("Choose a file first")
@@ -207,12 +208,6 @@ export function getAvailability(
         ? on
         : off("Reading the clip length…"),
     dimensions: audioOnly ? off("Audio only — there is no picture") : on,
-    pixFmt: audioOnly
-      ? off("Audio only — there is no picture")
-      : isGif
-        ? off("GIFs use a 256-colour palette")
-        : on,
-    pixFmtHigh: format.video === "libx264" ? on : off("WebM supports 4:2:0 only"),
     audio,
     audioNone: audioOnly ? off("Audio formats need sound") : on,
     audioBitrate: !audio.enabled
@@ -233,10 +228,6 @@ export function getAvailability(
 /** "No audio" is not allowed for audio-only formats; fall back to stereo. */
 export function effectiveAudioMode(mode: AudioMode, format: FormatDef): AudioMode {
   return format.video === null && mode === "none" ? "stereo" : mode;
-}
-
-export function effectivePixFmt(pixFmt: PixelFormat, format: FormatDef): PixelFormat {
-  return format.video === "libx264" ? pixFmt : "yuv420p";
 }
 
 export function fpsFor(settings: Settings, format: FormatDef): number | null {

@@ -9,7 +9,6 @@ import {
   AUDIO_BITRATES,
   bitrateFor,
   effectiveAudioMode,
-  effectivePixFmt,
   FPS_MAX,
   FPS_MIN,
   FPS_TICKS,
@@ -18,7 +17,6 @@ import {
   maxAudioBitrate,
   type AudioMode,
   type EncodingSpeed,
-  type PixelFormat,
   type Rotation,
 } from "@/lib/settings";
 import type { ControlProps } from "./types";
@@ -49,7 +47,7 @@ export function QualityControl({ settings, update, format, availability }: Contr
         max={100}
         value={q}
         onChange={(v) => update({ quality: v })}
-        valueText={tech ? `${q} (${tech})` : String(q)}
+        valueText={tech ? `${q} · ${tech}` : String(q)}
         startLabel="Smaller file"
         endLabel="Best quality"
         disabled={!availability.quality.enabled}
@@ -103,35 +101,6 @@ export function FrameRateControl({ settings, update, format, availability }: Con
           </button>
         ))}
       </div>
-    </ControlCard>
-  );
-}
-
-// Colour model ---------------------------------------------------------------------
-
-export function PixelFormatControl({ settings, update, format, availability }: ControlProps) {
-  const high = availability.pixFmtHigh;
-  const options: SegmentOption<PixelFormat>[] = [
-    { value: "yuv420p", label: "4:2:0" },
-    { value: "yuv422p", label: "4:2:2", disabled: !high.enabled, title: high.reason },
-    { value: "yuv444p", label: "4:4:4", disabled: !high.enabled, title: high.reason },
-  ];
-  const value = effectivePixFmt(settings.pixFmt, format);
-  return (
-    <ControlCard
-      label="Colour model"
-      labelId="ctl-pixfmt"
-      enabled={availability.pixFmt.enabled}
-      reason={availability.pixFmt.reason}
-    >
-      <Segmented
-        name="pixfmt"
-        aria-labelledby="ctl-pixfmt"
-        value={value}
-        options={options}
-        onChange={(v) => update({ pixFmt: v })}
-        disabled={!availability.pixFmt.enabled}
-      />
     </ControlCard>
   );
 }

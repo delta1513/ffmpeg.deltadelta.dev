@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CheckIcon, DownloadIcon, RefreshIcon, SlidersIcon } from "@/components/icons";
+import { CheckIcon, DownloadIcon, RefreshIcon } from "@/components/icons";
 import type { FormatDef } from "@/lib/formats";
 import { formatBytes } from "@/lib/format-display";
 import styles from "./Stage.module.css";
@@ -17,8 +17,7 @@ export interface ConversionResult {
 
 interface ResultProps {
   result: ConversionResult;
-  onConvertAnother: () => void;
-  onAdjust: () => void;
+  onRestart: () => void;
 }
 
 function sizeChange(input: number, output: number): string {
@@ -59,7 +58,7 @@ function Preview({ result }: { result: ConversionResult }) {
   );
 }
 
-export function Result({ result, onConvertAnother, onAdjust }: ResultProps) {
+export function Result({ result, onRestart }: ResultProps) {
   return (
     <div className={styles.result}>
       <div className={styles.resultHead}>
@@ -99,13 +98,9 @@ export function Result({ result, onConvertAnother, onAdjust }: ResultProps) {
           </div>
 
           <div className={styles.resultLinks}>
-            <button type="button" className="link-btn" onClick={onConvertAnother}>
+            <button type="button" className="link-btn" onClick={onRestart}>
               <RefreshIcon size={15} />
-              Convert another
-            </button>
-            <button type="button" className="link-btn" onClick={onAdjust}>
-              <SlidersIcon size={15} />
-              Change settings
+              Clear and restart
             </button>
           </div>
         </div>

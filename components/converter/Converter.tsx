@@ -7,13 +7,14 @@ import { usePersistentState } from "@/hooks/usePersistentState";
 import { useSourceFile } from "@/hooks/useSourceFile";
 import { CancelledError, ConversionError, multiThreadSupported } from "@/lib/engine";
 import { buildArgs, expectedDuration, type ConvertOptions } from "@/lib/ffmpeg-args";
-import { outputFileName } from "@/lib/formats";
+import { DEFAULT_FORMAT, outputFileName } from "@/lib/formats";
 import { countChanged, DEFAULT_SETTINGS, getAvailability, type Settings, type SourceMeta, type Trim } from "@/lib/settings";
 import { drawerOpenStore, formatStore, settingsStore } from "@/lib/stores";
 import { AdvancedDrawer } from "./advanced/AdvancedDrawer";
 import { DropZone } from "./DropZone";
 import { ErrorNotice } from "./ErrorNotice";
 import { FormatPicker, resolveFormat } from "./FormatPicker";
+import { Presets } from "./Presets";
 import { Progress, type RunningJob } from "./Progress";
 import { Result, type ConversionResult } from "./Result";
 import styles from "./Converter.module.css";
@@ -197,11 +198,15 @@ export function Converter() {
         {job.status === "done" ? (
           <Result
             result={job.result}
-            onConvertAnother={() => {
+            onRestart={() => {
+              // Back to how the page looks on first visit: no file, default format and settings.
               setJob({ status: "idle" });
               clear();
+              resetSettings();
+              setFormatId(DEFAULT_FORMAT);
+              setDrawerOpen(false);
+              window.scrollTo({ top: 0, behavior: "smooth" });
             }}
-            onAdjust={() => setJob({ status: "idle" })}
           />
         ) : (
           <>
@@ -228,6 +233,18 @@ export function Converter() {
           </>
         )}
       </div>
+
+      <Presets
+        settings={settings}
+        formatId={format.id}
+        hasDuration={Boolean(meta.duration) || !source}
+        locked={running}
+        onApply={(p) => {
+          update(p.patch);
+          setFormatId(p.format);
+        }}
+        onClear={() => update({ targetSizeMB: null })}
+      />
 
       <AdvancedDrawer
         open={drawerOpen}
